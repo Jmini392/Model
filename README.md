@@ -78,19 +78,69 @@ git clone <저장소 주소>
 
 ---
 
-## 내 프로젝트에 적용하기
+## 다른 언리얼 프로젝트에 적용하기
+
+상황에 맞는 방법을 하나 고르세요.
+
+| 방법 | 이럴 때 |
+|---|---|
+| **A. Migrate로 추출** (추천) | 필요한 모델이나 애니메이션만 옮길 때 |
+| **B. 폴더 통째로 복사** | 두 캐릭터와 리타게팅 설정을 모두 옮길 때 |
+| **C. FBX로 추출** | 상대 프로젝트가 Unreal Engine 5.6 이하일 때 |
+
+A와 B는 상대 프로젝트가 5.7 이상이어야 합니다.
+
+### A. Migrate로 필요한 것만 추출하기
+
+1. `MixamoRetarget.uproject`를 열고 Content Browser에서 옮길 에셋을 선택합니다. 여러 개를 함께 선택해도 됩니다.
+
+   | 옮기고 싶은 것 | 선택할 에셋 |
+   |---|---|
+   | 모델만 | `Explorer` 또는 `Researcher` (Skeletal Mesh) |
+   | 애니메이션 | `Animations` 폴더에서 원하는 애니메이션 |
+   | 바로 재생되는 캐릭터 | `BP_Explorer` 또는 `BP_Researcher` |
+   | Mixamo 리타게팅 설정 | `RTG_Mixamo_to_Explorer` 또는 `RTG_Mixamo_to_Researcher` |
+
+2. 마우스 오른쪽 버튼을 누르고 **Asset Actions > Migrate...**를 선택합니다.
+3. 함께 옮겨질 파일 목록을 확인합니다. 스켈레톤, 재질, 텍스처처럼 연결된 에셋은 자동으로 포함됩니다.
+4. 상대 프로젝트의 **`Content` 폴더**를 선택합니다. 그 안의 하위 폴더가 아니라 `Content` 자체를 골라야 합니다.
+5. `BP_...`나 `ABP_...`를 옮겼다면 아래의 **KawaiiPhysics 플러그인 설치**도 하세요. Migrate는 플러그인을 옮겨 주지 않습니다.
+
+> 선택한 에셋과 연결되지 않은 애니메이션은 따라오지 않습니다. 예를 들어 `BP_Researcher`만 옮기면 `eyelookanim`과 `mouthanim`은 빠지니, 필요하면 함께 선택하세요.
+
+### B. 폴더 통째로 복사하기
 
 1. 언리얼 에디터를 닫습니다.
-2. 이 저장소의 `UnrealModelTest/Content/Characters` 안에 있는 `Explorer`, `Resercher`, `Mixamo` 폴더를 내 프로젝트의 `Content/Characters`에 복사합니다.
-3. `UnrealModelTest/Plugins/KawaiiPhysics` 폴더를 내 프로젝트의 `Plugins`에 복사합니다. 두 캐릭터의 애님 블루프린트가 이 플러그인을 사용합니다.
-4. 프로젝트를 열고 **Edit > Plugins**에서 **KawaiiPhysics**가 켜져 있는지 확인합니다.
+2. 이 저장소의 `UnrealModelTest/Content/Characters` 안에 있는 `Explorer`, `Resercher`, `Mixamo` 폴더를 상대 프로젝트의 `Content/Characters`에 복사합니다.
+3. 아래의 **KawaiiPhysics 플러그인 설치**를 합니다.
 
-주의할 점:
+### C. FBX로 추출하기 (5.6 이하)
 
-- **경로를 똑같이 유지하세요.** 에셋끼리 `/Game/Characters/...` 경로로 연결되어 있어서, 탐색기에서 폴더를 옮기거나 이름을 바꾸면 연결이 끊어집니다. `Resercher`라는 철자도 그대로 두세요. 위치를 바꾸려면 복사한 뒤 언리얼의 Content Browser 안에서 옮기세요.
-- 같은 이름의 폴더가 이미 있으면 덮어쓰게 됩니다. 먼저 백업하거나 커밋하세요.
-- Unreal Engine 5.6 이하에서는 열리지 않습니다.
-- `ABP_Researcher`는 원래 게임 프로젝트의 이동 기능(C++)을 뺀 테스트용입니다. **이동 기능이 있는 게임 프로젝트에 복사할 때는 `ABP_Researcher`와 `BP_Researcher`를 빼고 복사하세요.** 덮어쓰면 걷기·달리기 전환이 사라집니다.
+1. **애니메이션 추출:** `MixamoRetarget.uproject`에서 애니메이션을 오른쪽 클릭하고 **Asset Actions > Export...**로 FBX를 저장합니다.
+2. **모델 가져오기:** 상대 프로젝트에 `ModelFBX` 폴더의 `Explorer.fbx` 또는 `Researcher.fbx`를 끌어다 놓습니다. **Skeleton**은 비워 둡니다. 텍스처는 FBX 안에 들어 있습니다.
+3. **애니메이션 가져오기:** 1번에서 저장한 FBX를 끌어다 놓고, **Skeleton**으로 2번에서 만들어진 스켈레톤을 고릅니다. 메시는 가져오지 않습니다.
+
+FBX로는 리타게터, 블루프린트, 언리얼에서 조정한 재질 설정이 옮겨지지 않습니다. 리타게팅은 이 프로젝트에서 끝낸 뒤 결과 애니메이션만 추출하세요.
+
+### KawaiiPhysics 플러그인 설치
+
+두 캐릭터의 애님 블루프린트가 치마와 머리카락 흔들림에 사용합니다. 모델이나 애니메이션만 옮겼다면 필요 없습니다.
+
+1. 언리얼 에디터를 닫고 `UnrealModelTest/Plugins/KawaiiPhysics` 폴더를 상대 프로젝트의 `Plugins`에 복사합니다. `Plugins` 폴더가 없으면 `.uproject` 파일 옆에 새로 만듭니다.
+2. 프로젝트를 열고 **Edit > Plugins**에서 **KawaiiPhysics**가 켜져 있는지 확인합니다.
+
+### 옮긴 뒤 사용하기
+
+- **캐릭터 확인:** `BP_Explorer`나 `BP_Researcher`를 레벨에 놓고 **Play**를 누릅니다.
+- **내 캐릭터 블루프린트에 모델 넣기:** **Mesh** 컴포넌트의 **Skeletal Mesh Asset**을 `Explorer`나 `Researcher`로 바꿉니다. **Anim Class**에는 같은 스켈레톤으로 만든 애님 블루프린트를 지정합니다.
+- **애니메이션 하나만 재생하기:** **Mesh** 컴포넌트의 **Animation Mode**를 **Use Animation Asset**으로 바꾸고 애니메이션을 고릅니다.
+- 애니메이션은 **같은 캐릭터의 스켈레톤에서만** 바로 쓸 수 있습니다. 다른 캐릭터에 쓰려면 그 캐릭터용 리타게터를 따로 만들어야 합니다.
+
+### 주의할 점
+
+- **경로를 똑같이 유지하세요.** 에셋끼리 `/Game/Characters/...` 경로로 연결되어 있어서, 탐색기에서 폴더를 옮기거나 이름을 바꾸면 연결이 끊어집니다. `Resercher`라는 철자도 그대로 두세요. 위치를 바꾸려면 옮긴 뒤 언리얼의 Content Browser 안에서 바꾸세요.
+- 같은 이름의 에셋이 이미 있으면 덮어쓰게 될 수 있습니다. 먼저 백업하거나 커밋하세요.
+- `ABP_Researcher`는 원래 게임 프로젝트의 이동 기능(C++)을 뺀 테스트용입니다. **이동 기능이 있는 게임 프로젝트로는 `ABP_Researcher`와 `BP_Researcher`를 옮기지 마세요.** 덮어쓰면 걷기·달리기 전환이 사라집니다.
 
 ## 들어 있는 것
 
@@ -100,7 +150,7 @@ git clone <저장소 주소>
 | `UnrealModelTest/Content/Characters/Resercher` | 캐릭터, IK Rig, 리타게터, `BP_Researcher`, `ABP_Researcher`, 애니메이션(Idle, Walking, Medium Run, 눈 깜빡임, 시선, 입) |
 | `UnrealModelTest/Content/Characters/Mixamo` | X Bot, Y Bot과 각각의 IK Rig, 원본 애니메이션 |
 | `UnrealModelTest/Plugins/KawaiiPhysics` | 본 흔들림 플러그인 1.21.0 ([원본 저장소](https://github.com/pafuhana1213/KawaiiPhysics)) |
-| `ModelFBX` | 캐릭터와 눈 깜빡임 애니메이션의 원본 FBX. 언리얼에서 쓸 때는 따로 가져올 필요가 없습니다. |
+| `ModelFBX` | 캐릭터와 눈 깜빡임 애니메이션의 원본 FBX. 5.6 이하 프로젝트로 옮길 때 사용합니다. |
 
 ## 문제가 생기면
 
@@ -111,4 +161,5 @@ git clone <저장소 주소>
 | 리타게터의 Asset Browser에 애니메이션이 없음 | 스켈레톤을 잘못 골랐습니다. 가져온 파일을 지우고 표의 스켈레톤으로 다시 가져오세요. |
 | 팔이나 몸 비율이 어색함 | X Bot용과 Y Bot용이 바뀌지 않았는지 확인하세요. |
 | 캐릭터가 앞으로 나갔다가 제자리로 튕김 | Mixamo에서 **In Place**를 켜고 다시 받으세요. |
+| 옮긴 애님 블루프린트에서 KawaiiPhysics 노드 오류가 남 | 플러그인이 없는 상태입니다. 저장하지 말고 에디터를 닫은 뒤 **KawaiiPhysics 플러그인 설치**를 먼저 하세요. |
 | KawaiiPhysics를 다시 빌드하겠냐고 물음 | 엔진이 Launcher용 5.7이 아닌 경우입니다. 빌드하려면 Visual Studio의 C++ 도구가 필요합니다. |
